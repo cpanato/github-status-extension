@@ -2,7 +2,7 @@
 
 A small, local-first Chrome / Chromium extension for GitHub's published service health. Manifest V3, no account, no backend, no telemetry. This is an independent project, not affiliated with or endorsed by GitHub.
 
-The extension displays overall status, affected-first services, incidents and maintenance, with a colored pulse icon, automatic checks, immediate manual refresh, and light/dark themes. Only `storage`, `alarms`, and access to `https://www.githubstatus.com/*` are requested. The pulse mark is original artwork; the GitHub name identifies the monitored platform.
+The extension displays overall status, affected-first services, incidents and maintenance, with a colored pulse icon, automatic checks, optional outage notifications, immediate manual refresh, and light/dark themes. Only `storage`, `alarms`, `notifications`, and access to `https://www.githubstatus.com/*` are requested. The pulse mark is original artwork; the GitHub name identifies the monitored platform.
 
 ![Popup with the original status pulse mark](docs/images/popup.png)
 
@@ -12,7 +12,7 @@ Example popup rendered in Chromium with test data; this is not a live status rep
 
 The installer supports **macOS and Linux**. It installs a ready-to-use release; Node.js, Go, and the source repository are not needed. Install GitHub CLI (`gh`), **cosign 3.1.4 or newer**, `jq`, `unzip`, and either `shasum` or `sha256sum` first. The repository is currently private, so authenticate with `gh auth login` using an account that has access. The extension itself never receives your GitHub credentials.
 
-**The installer requires a new signed release.** The existing `v0.1.0` and earlier RCs have no cosign bundle and remain immutable. The installer rejects those releases instead of bypassing signature verification. Version `0.1.1` is prepared for the first signed release; the commands below work after that release is published.
+**The installer requires a signed release.** The existing `v0.1.0` and earlier RCs have no cosign bundle and remain immutable. The installer rejects those releases instead of bypassing signature verification. Version `0.1.1` is the first signed release.
 
 ### Verify the installer before running it
 
@@ -111,15 +111,15 @@ For development, load this checkout/worktree's generated `dist` directory in Chr
 npm run package
 ```
 
-Packaging writes `artifacts/github-status-extension-0.1.1.zip`, its `.zip.sha256` checksum, `install.sh`, and `SHA256SUMS`. Signing occurs only in the release workflow after verification; the unsigned local build has no Sigstore bundle.
+Packaging writes `artifacts/github-status-extension-0.1.2.zip`, its `.zip.sha256` checksum, `install.sh`, and `SHA256SUMS`. Signing occurs only in the release workflow after verification; the unsigned local build has no Sigstore bundle.
 
-Push a tag matching the version in `package.json` and `public/manifest.json`, such as `v0.1.1` or `v0.1.1-rc.1`, after merging the changes and passing checks. RCs are prereleases and do not become the latest stable release. Chrome keeps a numeric version, while `version_name` carries the tag's RC suffix.
+Push a tag matching the version in `package.json` and `public/manifest.json`, such as `v0.1.2` or `v0.1.2-rc.1`, after merging the changes and passing checks. RCs are prereleases and do not become the latest stable release. Chrome keeps a numeric version, while `version_name` carries the tag's RC suffix.
 
 To prepare an unsigned RC package locally:
 
 ```bash
 npm run build
-bash scripts/prepare-release.sh v0.1.1-rc.1
+bash scripts/prepare-release.sh v0.1.2-rc.1
 bash scripts/package.sh
 ```
 
@@ -147,6 +147,7 @@ Playwright loads the built extension in real Chromium. External status requests 
 - Automatic checks default to one minute, with 1/2/5/10-minute presets. Chrome can delay alarms during sleep.
 - Failed checks retain cached details and mark them stale. Expired data never produces a fresh healthy toolbar icon.
 - The original pulse icon is green for operational, yellow for degraded/maintenance, red for partial/major outage, and gray for unknown/stale/error. Badges and tooltip text supplement color. See [icon sources](assets/README.md).
+- Desktop notifications are off by default. In Settings, choose **Outages only** (partial or major) or **Outages and degraded performance**. You are alerted when a disruption starts, gets worse, gains a new incident, or ends; repeated checks of the same disruption stay silent. Failed checks and maintenance never raise an outage alert. Clicking an alert opens githubstatus.com.
 - Manual Refresh fetches immediately regardless of the automatic interval or automatic retry backoff. It confirms progress/success/failure, and timestamps include seconds. An explicit provider Retry-After produces a visible countdown. Requests have a ten-second timeout, a 1 MiB response cap, no credentials, and no redirects.
 - The summary feed provides current incidents and maintenance, not complete history or uptime metrics. GitHub is the only configured provider.
 - Updates require a user-run installer command and Chrome reload. This project is distributed manually, outside the Chrome Web Store.

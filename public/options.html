@@ -38,6 +38,16 @@
             Checks may be delayed while your browser or computer is asleep.
             Failed requests retry with backoff.
           </p>
+          <label for="notifications">Desktop notifications</label
+          ><select id="notifications" name="notifications">
+            <option value="off">Off</option>
+            <option value="outage">Outages only</option>
+            <option value="degraded">Outages and degraded performance</option>
+          </select>
+          <p class="muted">
+            Alerts when a disruption starts, gets worse, or ends. Your browser
+            and system must also allow notifications.
+          </p>
           <button type="submit" class="primary">Save settings</button>
           <p id="saved" role="status" aria-live="polite"></p>
         </form>

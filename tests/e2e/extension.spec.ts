@@ -100,7 +100,7 @@ test("fresh popup, real toolbar, alarms and minimal permissions", async () => {
   expect(result.title).toContain("Operational");
   expect(result.badge).toBe("");
   expect(result.alarm).toBeTruthy();
-  expect(result.permissions).toEqual(["storage", "alarms"]);
+  expect(result.permissions).toEqual(["storage", "alarms", "notifications"]);
   expect(result.hosts).toEqual(["https://www.githubstatus.com/*"]);
   await page
     .locator("body")
@@ -432,4 +432,45 @@ test("manual refresh still fetches when it joins an automatic cache-only check",
     await worker.evaluate(() => Reflect.get(globalThis, "manualFetchCount")),
   ).toBe(1);
   await page.close();
+});
+
+test("opted-in notifications announce an outage once and then its recovery", async () => {
+  await seed();
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${extensionId}/options.html`);
+  await expect(page.getByLabel("Desktop notifications")).toHaveValue("off");
+  await page.getByLabel("Desktop notifications").selectOption("outage");
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByRole("status")).toHaveText("Settings saved.");
+  await page.reload();
+  await expect(page.getByLabel("Desktop notifications")).toHaveValue("outage");
+  await page
+    .locator("body")
+    .screenshot({ path: "test-results/options-notifications.png" });
+  await page.close();
+  await worker.evaluate(() => {
+    const original = chrome.notifications.create.bind(chrome.notifications);
+    const sent: string[] = [];
+    Object.assign(globalThis, { sent });
+    // Record only after the real API has accepted the notification and its icon.
+    Object.assign(chrome.notifications, {
+      create: async (
+        id: string,
+        options: chrome.notifications.NotificationCreateOptions,
+      ) => {
+        const result = await original(id, options);
+        sent.push(options.title);
+        return result;
+      },
+    });
+  });
+  const sent = () => worker.evaluate(() => Reflect.get(globalThis, "sent"));
+  await seed("major_outage");
+  await expect.poll(sent).toEqual(["GitHub: Major Outage"]);
+  await seed("major_outage");
+  expect(await sent()).toEqual(["GitHub: Major Outage"]);
+  await seed();
+  await expect
+    .poll(sent)
+    .toEqual(["GitHub: Major Outage", "GitHub has recovered"]);
 });
