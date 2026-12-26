@@ -198,7 +198,7 @@ Proposed MVP manifest (conceptual):
   "version": "0.1.0",
   "action": { "default_popup": "popup.html" },
   "background": { "service_worker": "background.js", "type": "module" },
-  "permissions": ["storage", "alarms"],
+  "permissions": ["storage", "alarms", "notifications"],
   "host_permissions": ["https://www.githubstatus.com/*"],
   "optional_host_permissions": ["https://*/*"]
 }
@@ -285,7 +285,7 @@ Preferred tooling: TypeScript (strict), Vite + React for the popup/options or a 
 
 **M3 — GitLab.com adapter:** only after confirming an approved, stable machine-readable status source; map platform-specific incident and component statuses. If no suitable source exists, keep a canonical-page link instead of shipping fragile parsing.
 
-**M4 — Optional polish:** pinned/reordered services, incident notifications (opt-in), trustworthy historical uptime, import/export settings, generic Statuspage adapter, localization.
+**M4 — Optional polish:** pinned/reordered services, trustworthy historical uptime, import/export settings, generic Statuspage adapter, localization.
 
 ## 12. Acceptance criteria for GitHub MVP
 
@@ -303,7 +303,7 @@ Preferred tooling: TypeScript (strict), Vite + React for the popup/options or a 
 - Keep repository name `github-status-extension` for the GitHub-first launch, or choose a provider-neutral name (e.g. `dev-status-extension`) before publishing GitLab support?
 - Should multiple-provider support become visible in the MVP options page, or stay entirely behind the provider interface until M2?
 - For self-managed hosts, is `Reachable` sufficient initially, or should admins explicitly opt into readiness/dependency checks?
-- Should notifications be opt-in by provider and severity in a later release?
+- Desktop notifications are opt-in by severity. Should they also be configurable per provider once more providers exist?
 
 ## 14. Official references
 

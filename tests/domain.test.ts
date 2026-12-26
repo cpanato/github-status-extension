@@ -166,6 +166,7 @@ test("settings reject invalid intervals and themes", () => {
   assert.deepEqual(settingsFrom({ theme: "dark", intervalMinutes: 5 }), {
     theme: "dark",
     intervalMinutes: 5,
+    notifications: "off",
   });
 });
 test("HTTP adapter rejects HTTP errors, content types, oversize and malformed JSON", async () => {

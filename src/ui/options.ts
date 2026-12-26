@@ -1,8 +1,9 @@
-import { settingsFrom, type Cache } from "../domain.js";
+import { settingsFrom, type Cache, type Settings } from "../domain.js";
 import { readSettings, readCache } from "../storage.js";
 import { applyTheme, element, get } from "./shared.js";
 const theme = get<HTMLSelectElement>("theme");
 const interval = get<HTMLSelectElement>("interval");
+const notifications = get<HTMLSelectElement>("notifications");
 function diagnostics(cache: Cache) {
   const dl = get("diagnostics");
   dl.replaceChildren();
@@ -25,6 +26,7 @@ get<HTMLFormElement>("preferences").addEventListener("submit", (event) => {
     const settings = settingsFrom({
       theme: theme.value,
       intervalMinutes: Number(interval.value),
+      notifications: notifications.value as Settings["notifications"],
     });
     await chrome.storage.local.set({ settings });
     applyTheme(settings);
@@ -43,6 +45,7 @@ void (async () => {
   applyTheme(settings);
   theme.value = settings.theme;
   interval.value = String(settings.intervalMinutes);
+  notifications.value = settings.notifications;
   diagnostics(await readCache());
 })().catch(() => {
   get("saved").textContent = "Could not read local settings.";

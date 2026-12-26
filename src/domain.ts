@@ -65,8 +65,13 @@ export interface RefreshResult {
 export interface Settings {
   theme: "system" | "light" | "dark";
   intervalMinutes: number;
+  notifications: "off" | "outage" | "degraded";
 }
-export const defaults: Settings = { theme: "system", intervalMinutes: 1 };
+export const defaults: Settings = {
+  theme: "system",
+  intervalMinutes: 1,
+  notifications: "off",
+};
 export const labels: Record<Health, string> = {
   operational: "Operational",
   maintenance: "Maintenance",
@@ -136,5 +141,9 @@ export function settingsFrom(value: unknown): Settings {
       v && [1, 2, 5, 10].includes(v.intervalMinutes ?? 0)
         ? v.intervalMinutes!
         : 1,
+    notifications:
+      v && ["off", "outage", "degraded"].includes(v.notifications ?? "")
+        ? v.notifications!
+        : "off",
   };
 }
